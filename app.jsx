@@ -872,6 +872,10 @@ function CostComparePanel({entries,rates}){
   const maxCost=cmp.length?cmp[cmp.length-1].cost:1;
   const cheap=cmp[0],exp=cmp[cmp.length-1];
   const savings=cheap&&exp&&cheap!==exp?exp.cost-cheap.cost:0;
+  const MAX_STATIONS=7;
+  const stationNames=[...new Set(cmp.map(d=>d.name))];
+  const shownNames=new Set(stationNames.slice(0,MAX_STATIONS));
+  const shown=cmp.filter(d=>shownNames.has(d.name));
   return(
     <div className="panel">
       <h3>เปรียบเทียบค่าใช้จ่าย</h3>
@@ -881,7 +885,7 @@ function CostComparePanel({entries,rates}){
       ):(
         <>
           <div style={{display:"flex",flexDirection:"column",gap:10}}>
-            {cmp.map((d,i)=>(
+            {shown.map((d,i)=>(
               <div key={i}>
                 <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
                   <div style={{width:24,height:24,borderRadius:6,background:d.color,display:"grid",placeItems:"center",color:"#fff",fontSize:10,fontWeight:700,flexShrink:0}}>{d.abbr}</div>
@@ -899,6 +903,9 @@ function CostComparePanel({entries,rates}){
               </div>
             ))}
           </div>
+          {stationNames.length>MAX_STATIONS&&(
+            <div style={{fontSize:12,color:"var(--ink-3)",marginTop:10}}>แสดง {MAX_STATIONS} สถานีที่ถูกที่สุด จากทั้งหมด {stationNames.length} สถานี</div>
+          )}
           {savings>0&&cheap&&(
             <div style={{marginTop:14,padding:"12px 14px",background:"var(--success-soft)",borderRadius:10,border:"1px solid #C3E8D5"}}>
               <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:1}}>คุณประหยัดได้</div>
