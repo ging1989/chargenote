@@ -1,4 +1,4 @@
-const CACHE = 'chargenote-v3';
+const CACHE = 'chargenote-v4';
 const STATIC = [
   './',
   './app.jsx',

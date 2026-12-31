@@ -23,7 +23,7 @@ const mKey = d => d.slice(0,7);
 const MONTHS_FULL=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const mLbl = k => { const [y,m]=k.split("-"); return ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."][+m-1]+" "+String(+y+543).slice(-2); };
 const dLbl = d => { const dt=new Date(d+"T00:00:00"),mo=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."]; return dt.getDate()+" "+mo[dt.getMonth()]+" "+String(dt.getFullYear()+543).slice(-2); };
-const smeta = (name,rates) => rates[name] || { type:"flat", flat:0, color:"#8AA08C", abbr:(name||"??").slice(0,2).toUpperCase() };
+const smeta = (name,rates) => rates[name] || { type:"flat", flat:0, color:"#74869F", abbr:(name||"??").slice(0,2).toUpperCase() };
 const makeAbbr = name => (name||"EV").split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase() || "EV";
 const rateFromDb = r => ({
   id:r.id,
@@ -33,7 +33,7 @@ const rateFromDb = r => ({
   on_time:r.on_time||"09:00–22:00",
   off_time:r.off_time||"22:00–09:00",
   flat:r.flat,
-  color:r.color||"#6CAE76",
+  color:r.color||"#1769AA",
   abbr:r.abbr||makeAbbr(r.station),
 });
 
@@ -288,7 +288,7 @@ function SetupPanel({ onSave }) {
           <span className="hint">Settings → API → anon public</span>
         </div>
       </div>
-      {err&&<div style={{fontSize:12,color:"#A85B5B",marginTop:10}}>⚠️ {err}</div>}
+      {err&&<div style={{fontSize:12,color:"var(--danger-ink)",marginTop:10}}>⚠️ {err}</div>}
       <div style={{display:"flex",gap:8,marginTop:16}}>
         <button className="btn btn-primary" onClick={test} disabled={busy}>{busy?"กำลังทดสอบ…":"ทดสอบและบันทึก"}</button>
       </div>
@@ -304,7 +304,7 @@ function SetupPanel({ onSave }) {
 }
 
 // ── Sparkline ───────────────────────────────────────────────────
-function Sparkline({data,color="#6CAE76",w=88,h=28}){
+function Sparkline({data,color="#1769AA",w=88,h=28}){
   if(!data||data.length<2) return null;
   const min=Math.min(...data),max=Math.max(...data),rng=max-min||1;
   const pts=data.map((v,i)=>`${(i/(data.length-1))*w},${h-(v-min)/rng*h}`).join(" ");
@@ -373,7 +373,7 @@ function StatCards({entries,allEntries}){
     return{totKwh:totK,totCost:totC,avgRate:totK?totC/totK:0,sessions:entries.length,kD:pct(totK,pmK),cD:pct(totC,pmC)};
   },[entries]);
 
-  const CARD_COLORS=["#6CAE76","#E87B6A","#6AAAE8","#B98CE8"];
+  const CARD_COLORS=["#1769AA","#8B72D9","#55B8F5","#102E5A"];
   const CARD_ICONS=[
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>,
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>,
@@ -571,15 +571,15 @@ function DashStatCards({entries,allEntries,rates}){
     return{totKwh:totK,totCost:totC,avgRate:totK?totC/totK:0,sessions:entries.length,kD:pct(totK,pmK),cD:pct(totC,pmC),savings};
   },[entries,rates]);
   const cards=[
-    {lbl:"พลังงานรวม",val:NUM(s.totKwh,1),suffix:"kWh",delta:s.kD,invert:true,spark:history.map(m=>m.kwh),color:"#6CAE76",
+    {lbl:"พลังงานรวม",val:NUM(s.totKwh,1),suffix:"kWh",delta:s.kD,invert:true,spark:history.map(m=>m.kwh),color:"#1769AA",
      icon:<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>},
-    {lbl:"ค่าใช้จ่ายรวม",val:THB(s.totCost),delta:s.cD,invert:true,spark:history.map(m=>m.cost),color:"#E87B6A",
+    {lbl:"ค่าใช้จ่ายรวม",val:THB(s.totCost),delta:s.cD,invert:true,spark:history.map(m=>m.cost),color:"#8B72D9",
      icon:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>},
-    {lbl:"ราคาเฉลี่ย",val:NUM(s.avgRate,2),suffix:"฿/kWh",delta:s.cD,invert:true,spark:history.map(m=>m.kwh?m.cost/m.kwh:0),color:"#6AAAE8",
+    {lbl:"ราคาเฉลี่ย",val:NUM(s.avgRate,2),suffix:"฿/kWh",delta:s.cD,invert:true,spark:history.map(m=>m.kwh?m.cost/m.kwh:0),color:"#55B8F5",
      icon:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>},
-    {lbl:"จำนวนครั้ง",val:s.sessions,suffix:"ครั้ง",delta:s.kD,invert:true,spark:history.map(m=>m.n),color:"#B98CE8",
+    {lbl:"จำนวนครั้ง",val:s.sessions,suffix:"ครั้ง",delta:s.kD,invert:true,spark:history.map(m=>m.n),color:"#102E5A",
      icon:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>},
-    {lbl:"ส่วนลดรวม",val:THB(s.savings),sub:"โปรโมชั่น / สมาชิก",color:"#4CAF6E",noSpark:true,
+    {lbl:"ส่วนลดรวม",val:THB(s.savings),sub:"โปรโมชั่น / สมาชิก",color:"#22A06B",noSpark:true,
      icon:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>},
   ];
   return(
@@ -653,7 +653,7 @@ function TrendChart({entries}){
               <text key={f} x={pL-6} y={pT+ch*(1-f)+4} textAnchor="end" fontSize="10" fill="var(--ink-3)" fontFamily="inherit">{fmtY(maxBar*f)}</text>
             ))}
             {showLine&&[0,0.5,1].map(f=>(
-              <text key={f} x={W-pR+6} y={pT+ch*(1-f)+4} textAnchor="start" fontSize="10" fill="#4F9F52" fontFamily="inherit">
+              <text key={f} x={W-pR+6} y={pT+ch*(1-f)+4} textAnchor="start" fontSize="10" fill="var(--navy)" fontFamily="inherit">
                 {(()=>{const v=maxLine*f;return v>=1000?"฿"+(v/1000).toFixed(0)+"k":"฿"+v.toFixed(0);})()}
               </text>
             ))}
@@ -661,16 +661,16 @@ function TrendChart({entries}){
               <g key={d.key} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{cursor:"default"}}>
                 <rect x={pL+i*(cw/n)} y={pT} width={cw/n} height={ch} fill="transparent"/>
                 <rect x={bx(i)} y={by2(d)} width={bw} height={bh(d)} rx="5"
-                  fill={hov===i?"#6CAE76":"#A8D5A0"} style={{transition:"fill .1s"}}/>
+                  fill={hov===i?"#1769AA":"#55B8F5"} style={{transition:"fill .1s"}}/>
                 <text x={lx(i)} y={H-6} textAnchor="middle" fontSize="10"
                   fill={hov===i?"var(--ink)":"var(--ink-3)"} fontWeight={hov===i?"700":"400"} fontFamily="inherit">{d.label}</text>
               </g>
             ))}
             {showLine&&(
               <>
-                <path d={linePath} fill="none" stroke="#4F9F52" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d={linePath} fill="none" stroke="#102E5A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
                 {data.map((d,i)=>(
-                  <circle key={i} cx={lx(i)} cy={ly(d)} r={hov===i?5:3.5} fill={hov===i?"#4F9F52":"#fff"} stroke="#4F9F52" strokeWidth="2"/>
+                  <circle key={i} cx={lx(i)} cy={ly(d)} r={hov===i?5:3.5} fill={hov===i?"#102E5A":"#fff"} stroke="#102E5A" strokeWidth="2"/>
                 ))}
               </>
             )}
@@ -681,15 +681,15 @@ function TrendChart({entries}){
               const ty=Math.max(pT-tipH-6,2);
               return(
                 <g style={{pointerEvents:"none"}}>
-                  <rect x={tx} y={ty} width={tipW} height={tipH} rx="8" fill="#1B3A1F" opacity=".92"/>
+                  <rect x={tx} y={ty} width={tipW} height={tipH} rx="8" fill="#102E5A" opacity=".94"/>
                   <text x={tx+10} y={ty+16} fontSize="11" fontWeight="700" fill="#fff" fontFamily="inherit">{d.label}</text>
                   {showLine?(
                     <>
-                      <text x={tx+10} y={ty+32} fontSize="10" fill="#A8D5A0" fontFamily="inherit">⚡ {NUM(d.kwh,1)} kWh</text>
-                      <text x={tx+10} y={ty+48} fontSize="10" fill="#A8D5A0" fontFamily="inherit">฿ {THB(d.cost)}</text>
+                      <text x={tx+10} y={ty+32} fontSize="10" fill="#DDF0FD" fontFamily="inherit">⚡ {NUM(d.kwh,1)} kWh</text>
+                      <text x={tx+10} y={ty+48} fontSize="10" fill="#DDF0FD" fontFamily="inherit">฿ {THB(d.cost)}</text>
                     </>
                   ):(
-                    <text x={tx+10} y={ty+30} fontSize="10" fill="#A8D5A0" fontFamily="inherit">
+                    <text x={tx+10} y={ty+30} fontSize="10" fill="#DDF0FD" fontFamily="inherit">
                       {metric==="avg"?NUM(d.avg,2)+" ฿/kWh":NUM(d.kwh,1)+" kWh"}
                     </text>
                   )}
@@ -699,8 +699,8 @@ function TrendChart({entries}){
           </svg>
           {showLine&&(
             <div style={{display:"flex",gap:16,marginTop:6,fontSize:12,color:"var(--ink-3)"}}>
-              <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:12,height:10,borderRadius:2,background:"#A8D5A0",display:"inline-block"}}/> พลังงาน (kWh)</span>
-              <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:20,height:2,background:"#4F9F52",display:"inline-block",borderRadius:1}}/> ค่าใช้จ่าย (฿)</span>
+              <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:12,height:10,borderRadius:2,background:"#55B8F5",display:"inline-block"}}/> พลังงาน (kWh)</span>
+              <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:20,height:2,background:"#102E5A",display:"inline-block",borderRadius:1}}/> ค่าใช้จ่าย (฿)</span>
             </div>
           )}
         </>
@@ -726,14 +726,14 @@ function InsightsPanel({entries,allEntries,rates}){
     const ins=[];
     if(curAvg&&prevAvg){
       const diff=((curAvg-prevAvg)/prevAvg)*100;
-      ins.push({icon:diff<0?"📉":"📈",color:diff<0?"#6CAE76":"#E87B6A",
+      ins.push({icon:diff<0?"📉":"📈",color:diff<0?"#22A06B":"#E45B5B",
         text:`ค่าไฟเฉลี่ย${diff<0?"ลดลง":"เพิ่มขึ้น"} ${Math.abs(diff).toFixed(0)}%`,
         sub:`เมื่อเทียบกับเดือน${prevName}`});
     }
     if(totK>0){
       const offK=sum(entries.filter(e=>e.peak_type==="off_peak"),"kwh");
       const pct=(offK/totK)*100;
-      ins.push({icon:"🌙",color:"#6AAAE8",text:`ชาร์จช่วง Off Peak ${pct.toFixed(0)}%`,
+      ins.push({icon:"🌙",color:"#55B8F5",text:`ชาร์จช่วง Off Peak ${pct.toFixed(0)}%`,
         sub:pct>=50?"ช่วยประหยัดค่าใช้จ่ายได้มากขึ้น":"ลองชาร์จตอนกลางคืนเพื่อประหยัดกว่านี้"});
     }
     const byS={};
@@ -746,7 +746,7 @@ function InsightsPanel({entries,allEntries,rates}){
       const maxRate=rVals.reduce((mx,r)=>Math.max(mx,r.type==="peak"?Math.max(r.on_peak||0,r.off_peak||0):(r.flat||0)),0);
       if(maxRate>0){
         const sav=Math.max(0,entries.reduce((a,e)=>a+maxRate*(+e.kwh||0),0)-totC);
-        if(sav>0) ins.push({icon:"💰",color:"#4CAF6E",text:`ประหยัดได้ ${THB(sav)}`,sub:"เมื่อเทียบกับสถานีที่แพงที่สุด"});
+        if(sav>0) ins.push({icon:"💰",color:"#22A06B",text:`ประหยัดได้ ${THB(sav)}`,sub:"เมื่อเทียบกับสถานีที่แพงที่สุด"});
       }
     }
     return ins;
@@ -825,9 +825,9 @@ function StationDistTable({entries,rates,onViewAll}){
 // ── Peak Time Panel ──────────────────────────────────────────────
 function PeakTimePanel({entries}){
   const data=useMemo(()=>{
-    const MAP={on_peak:{lbl:"On Peak (09:00–22:00)",color:"#E87B6A"},off_peak:{lbl:"Off Peak (22:00–09:00)",color:"#6AAAE8"},null:{lbl:"Flat Rate",color:"#6CAE76"}};
+    const MAP={on_peak:{lbl:"On Peak (09:00–22:00)",color:"#F0A52B"},off_peak:{lbl:"Off Peak (22:00–09:00)",color:"#55B8F5"},null:{lbl:"Flat Rate",color:"#1769AA"}};
     const by={};
-    entries.forEach(e=>{const k=String(e.peak_type||"null");if(!by[k])by[k]={...(MAP[k]||{lbl:k,color:"#999"}),kwh:0,n:0};by[k].kwh+=+e.kwh||0;by[k].n++;});
+    entries.forEach(e=>{const k=String(e.peak_type||"null");if(!by[k])by[k]={...(MAP[k]||{lbl:k,color:"#74869F"}),kwh:0,n:0};by[k].kwh+=+e.kwh||0;by[k].n++;});
     const tot=Object.values(by).reduce((a,v)=>a+v.kwh,0);
     return{items:Object.values(by).filter(v=>v.n>0).map(v=>({...v,pct:tot?v.kwh/tot*100:0})),tot};
   },[entries]);
@@ -859,7 +859,7 @@ function CostComparePanel({entries,rates}){
   const cmp=useMemo(()=>{
     const rows=[];
     Object.entries(rates).forEach(([name,r])=>{
-      const color=r.color||"#8AA08C",abbr=r.abbr||makeAbbr(name);
+      const color=r.color||"#74869F",abbr=r.abbr||makeAbbr(name);
       if(r.type==="peak"){
         if(r.on_peak) rows.push({name,label:"On Peak",cost:(r.on_peak||0)*totKwh,color,abbr,peakTag:"on"});
         if(r.off_peak) rows.push({name,label:"Off Peak",cost:(r.off_peak||0)*totKwh,color,abbr,peakTag:"off"});
@@ -888,8 +888,8 @@ function CostComparePanel({entries,rates}){
                   <div style={{flex:1,minWidth:0}}>
                     <span style={{fontSize:13,fontWeight:600,color:"var(--ink)"}}>{d.name}</span>
                     {d.label&&<span style={{marginLeft:6,fontSize:11,padding:"1px 6px",borderRadius:999,fontWeight:600,
-                      background:d.peakTag==="on"?"#FFF3CD":d.peakTag==="off"?"#E8F5E9":"var(--mint)",
-                      color:d.peakTag==="on"?"#9A6400":d.peakTag==="off"?"#2E7D32":"var(--ink-2)"}}>{d.label}</span>}
+                      background:d.peakTag==="on"?"var(--warning-soft)":d.peakTag==="off"?"var(--sky-100)":"var(--primary-50)",
+                      color:d.peakTag==="on"?"var(--warning-ink)":d.peakTag==="off"?"var(--primary-2)":"var(--ink-2)"}}>{d.label}</span>}
                   </div>
                   <div style={{fontSize:13,fontWeight:700,color:"var(--ink)",flexShrink:0}}>{THB(d.cost)}</div>
                 </div>
@@ -900,9 +900,9 @@ function CostComparePanel({entries,rates}){
             ))}
           </div>
           {savings>0&&cheap&&(
-            <div style={{marginTop:14,padding:"12px 14px",background:"var(--mint)",borderRadius:10,border:"1px solid var(--mint-2)"}}>
+            <div style={{marginTop:14,padding:"12px 14px",background:"var(--success-soft)",borderRadius:10,border:"1px solid #C3E8D5"}}>
               <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:1}}>คุณประหยัดได้</div>
-              <div style={{fontSize:22,fontWeight:700,color:"var(--leaf-deep)"}}>{THB(savings)}</div>
+              <div style={{fontSize:22,fontWeight:700,color:"var(--success-ink)"}}>{THB(savings)}</div>
               <div style={{fontSize:12,color:"var(--ink-3)",marginTop:1}}>จากการเลือกสถานี {cheap.name}</div>
             </div>
           )}
@@ -1013,7 +1013,7 @@ function VehicleEffPanel({entries,allEntries}){
 }
 
 // ── Line Chart ──────────────────────────────────────────────────
-function LineChart({data,color="#6CAE76",h=200}){
+function LineChart({data,color="#1769AA",h=200}){
   if(!data||data.length<2) return <div style={{height:h,display:"grid",placeItems:"center",color:"var(--ink-3)",fontSize:13}}>ยังไม่มีข้อมูล</div>;
   const pL=44,pR=16,pT=16,pB=32,W=480;
   const cw=W-pL-pR,ch=h-pT-pB;
@@ -1043,7 +1043,7 @@ function LineChart({data,color="#6CAE76",h=200}){
       {pts.map((p,i)=>(
         <g key={i}>
           <circle cx={p.x} cy={p.y} r={i===pts.length-1?5:3.5} fill={i===pts.length-1?color:"#fff"} stroke={color} strokeWidth="2"/>
-          {i===pts.length-1&&<text x={p.x} y={p.y-10} textAnchor="middle" fontSize="11" fontWeight="700" fill={color} fontFamily="inherit">{p.label2||""}</text>}
+          {i===pts.length-1&&<text x={p.x} y={p.y-10} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ink)" fontFamily="inherit">{p.label2||""}</text>}
           <text x={p.x} y={pT+ch+16} textAnchor="middle" fontSize="11" fill="var(--ink-3)" fontFamily="inherit">{p.label}</text>
         </g>
       ))}
@@ -1075,7 +1075,7 @@ function ExpBarChart({data,selectedKey}){
       {data.map((d,i)=>{
         const isSel=d.key===selectedKey;
         const isHov=hov===i;
-        const fill=isSel?"#1B6B3A":(isHov?"#6CAE76":"#A8D5A0");
+        const fill=isSel?"#102E5A":(isHov?"#1769AA":"#55B8F5");
         return(
           <g key={d.key} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{cursor:"default"}}>
             <rect x={bx(i)} y={pT} width={cw/n} height={ch} fill="transparent"/>
@@ -1165,9 +1165,9 @@ function ExpensePage({entries,rates}){
 
   // Peak breakdown for ช่วงเวลา tab
   const pkBd=useMemo(()=>{
-    const MAP={on_peak:{lbl:"On Peak",color:"#E87B6A"},off_peak:{lbl:"Off Peak",color:"#6AAAE8"},null:{lbl:"Flat Rate",color:"#6CAE76"}};
+    const MAP={on_peak:{lbl:"On Peak",color:"#F0A52B"},off_peak:{lbl:"Off Peak",color:"#55B8F5"},null:{lbl:"Flat Rate",color:"#1769AA"}};
     const by={};
-    mE.forEach(e=>{const k=String(e.peak_type||"null");if(!by[k])by[k]={...MAP[k]||{lbl:k,color:"#999"},cost:0,kwh:0,n:0};by[k].cost+=+e.final_price||0;by[k].kwh+=+e.kwh||0;by[k].n++;});
+    mE.forEach(e=>{const k=String(e.peak_type||"null");if(!by[k])by[k]={...MAP[k]||{lbl:k,color:"#74869F"},cost:0,kwh:0,n:0};by[k].cost+=+e.final_price||0;by[k].kwh+=+e.kwh||0;by[k].n++;});
     const tot=Object.values(by).reduce((a,v)=>a+v.cost,0);
     return{items:Object.values(by).filter(v=>v.n>0).map(v=>({...v,pct:tot?v.cost/tot*100:0,value:v.cost})),tot};
   },[mE]);
@@ -1291,9 +1291,9 @@ function ExpensePage({entries,rates}){
             <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:6}}>ค่าใช้จ่าย On Peak</div>
             <div style={{fontSize:26,fontWeight:700,color:"var(--ink)",lineHeight:1.2}}>{THB(pkCosts.on)}</div>
             <div style={{marginTop:8}}>
-              <div style={{fontSize:11,color:"#E87B6A",fontWeight:600,marginBottom:4}}>{onPct.toFixed(0)}% ของค่าใช้จ่ายทั้งหมด</div>
+              <div style={{fontSize:11,color:"var(--warning-ink)",fontWeight:600,marginBottom:4}}>{onPct.toFixed(0)}% ของค่าใช้จ่ายทั้งหมด</div>
               <div style={{height:4,background:"var(--line)",borderRadius:2}}>
-                <div style={{width:onPct+"%",height:"100%",background:"#E87B6A",borderRadius:2,transition:"width .3s"}}/>
+                <div style={{width:onPct+"%",height:"100%",background:"var(--warning)",borderRadius:2,transition:"width .3s"}}/>
               </div>
             </div>
           </div>
@@ -1301,9 +1301,9 @@ function ExpensePage({entries,rates}){
             <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:6}}>ค่าใช้จ่าย Off Peak</div>
             <div style={{fontSize:26,fontWeight:700,color:"var(--ink)",lineHeight:1.2}}>{THB(pkCosts.off)}</div>
             <div style={{marginTop:8}}>
-              <div style={{fontSize:11,color:"#6AAAE8",fontWeight:600,marginBottom:4}}>{offPct.toFixed(0)}% ของค่าใช้จ่ายทั้งหมด</div>
+              <div style={{fontSize:11,color:"var(--primary)",fontWeight:600,marginBottom:4}}>{offPct.toFixed(0)}% ของค่าใช้จ่ายทั้งหมด</div>
               <div style={{height:4,background:"var(--line)",borderRadius:2}}>
-                <div style={{width:offPct+"%",height:"100%",background:"#6AAAE8",borderRadius:2,transition:"width .3s"}}/>
+                <div style={{width:offPct+"%",height:"100%",background:"var(--sky)",borderRadius:2,transition:"width .3s"}}/>
               </div>
             </div>
           </div>
@@ -1322,8 +1322,8 @@ function ExpensePage({entries,rates}){
               const pctD=Math.abs((diff/pC)*100);
               const lower=diff<0;
               return(
-                <div style={{marginTop:12,padding:"10px 12px",background:lower?"var(--surface-soft)":"#FEF3F2",borderRadius:8,borderLeft:`3px solid ${lower?"var(--leaf-2)":"#E87B6A"}`}}>
-                  <div style={{fontSize:12,color:lower?"var(--leaf-2)":"#E87B6A",fontWeight:600}}>
+                <div style={{marginTop:12,padding:"10px 12px",background:lower?"var(--success-soft)":"var(--danger-soft)",borderRadius:8,borderLeft:`3px solid ${lower?"var(--success)":"var(--danger)"}`}}>
+                  <div style={{fontSize:12,color:lower?"var(--success-ink)":"var(--danger-ink)",fontWeight:600}}>
                     ค่าใช้จ่ายรวมเดือนนี้{lower?"ต่ำกว่า":"สูงกว่า"}เดือนก่อน {THB(Math.abs(diff))} {lower?"ลดลง":"เพิ่มขึ้น"} {pctD.toFixed(1)}%
                   </div>
                 </div>
@@ -1376,7 +1376,7 @@ function ExpensePage({entries,rates}){
             {totC>0?(
               <>
                 <div style={{fontSize:16,fontWeight:700,color:"var(--ink)",marginBottom:4}}>{insightData.peakTimeLbl}</div>
-                <div style={{fontSize:22,fontWeight:700,color:"var(--leaf-2)",marginBottom:4}}>{THB(insightData.peakTimeAmt)}</div>
+                <div style={{fontSize:22,fontWeight:700,color:"var(--primary)",marginBottom:4}}>{THB(insightData.peakTimeAmt)}</div>
                 <div style={{fontSize:12,color:"var(--ink-3)"}}>{insightData.peakTimePct.toFixed(0)}% ของค่าใช้จ่ายทั้งหมด</div>
               </>
             ):<div style={{color:"var(--ink-3)",fontSize:13,paddingTop:8}}>ยังไม่มีข้อมูล</div>}
@@ -1387,7 +1387,7 @@ function ExpensePage({entries,rates}){
             {insightData.expDay?(
               <>
                 <div style={{fontSize:15,fontWeight:700,color:"var(--ink)",marginBottom:4}}>{dLbl(insightData.expDay[0])}</div>
-                <div style={{fontSize:22,fontWeight:700,color:"#E87B6A",marginBottom:4}}>{THB(insightData.expDay[1])}</div>
+                <div style={{fontSize:22,fontWeight:700,color:"var(--danger-ink)",marginBottom:4}}>{THB(insightData.expDay[1])}</div>
                 <div style={{fontSize:12,color:"var(--ink-3)"}}>{totC?(insightData.expDay[1]/totC*100).toFixed(0):0}% ของค่าใช้จ่ายทั้งหมด</div>
               </>
             ):<div style={{color:"var(--ink-3)",fontSize:13,paddingTop:8}}>ยังไม่มีข้อมูล</div>}
@@ -1425,10 +1425,10 @@ function ExpensePage({entries,rates}){
                   <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:6,flexWrap:"wrap"}}>
                     <div style={{width:24,height:24,borderRadius:6,background:b.color,display:"grid",placeItems:"center",color:"#fff",fontSize:10,fontWeight:700,flexShrink:0}}>{b.abbr}</div>
                     <span style={{fontSize:13,fontWeight:600,color:"var(--ink)"}}>{b.name}</span>
-                    <span style={{fontSize:10,padding:"2px 7px",borderRadius:999,background:"#4CAF6E20",color:"#4CAF6E",fontWeight:700}}>ถูกสุด</span>
+                    <span style={{fontSize:10,padding:"2px 7px",borderRadius:999,background:"var(--success-soft)",color:"var(--success-ink)",fontWeight:700}}>ถูกสุด</span>
                   </div>
                   <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:4}}>ราคาเฉลี่ย</div>
-                  <div style={{fontSize:22,fontWeight:700,color:"var(--leaf-2)"}}>{NUM(b.avg,2)} ฿/kWh</div>
+                  <div style={{fontSize:22,fontWeight:700,color:"var(--success-ink)"}}>{NUM(b.avg,2)} ฿/kWh</div>
                 </>
               );
             })():<div style={{color:"var(--ink-3)",fontSize:13,paddingTop:8}}>ยังไม่มีข้อมูล</div>}
@@ -1634,7 +1634,7 @@ function LogTable({entries,rates,onEdit,onDelete,monthFilter,setMonthFilter,load
                     </td>
                     <td className="num">{NUM(e.kwh,2)}</td>
                     <td className="num">{NUM(e.baht_per_kwh,2)}</td>
-                    <td className="num" style={{color:+e.discount>0?"var(--leaf-2)":"var(--muted)"}}>{+e.discount>0?"−"+THB(e.discount):"—"}</td>
+                    <td className="num" style={{color:+e.discount>0?"var(--success-ink)":"var(--muted)"}}>{+e.discount>0?"−"+THB(e.discount):"—"}</td>
                     <td className="num" style={{fontWeight:600,color:"var(--ink)"}}>{THB(e.final_price)}</td>
                     <td><div className="row-actions">
                       <button className="icon-btn" onClick={()=>onEdit(e)}>{I.edit}</button>
@@ -1753,7 +1753,7 @@ function EntryModal({entry,rates,onClose,onSave,saving}){
                   <span className="pb-time">{stationRate.off_time||""}</span>
                 </button>
               </div>
-              {!form.peak_type&&<span className="hint" style={{color:"#A85B5B"}}>⚠ กรุณาเลือกช่วงเวลา</span>}
+              {!form.peak_type&&<span className="hint" style={{color:"var(--danger-ink)"}}>⚠ กรุณาเลือกช่วงเวลา</span>}
             </div>
           )}
 
@@ -1784,7 +1784,7 @@ function EntryModal({entry,rates,onClose,onSave,saving}){
           <div className="field">
             <label>ส่วนลด (฿)</label>
             <input type="number" step="0.01" min="0" value={form.discount} onChange={e=>set("discount",e.target.value)} placeholder="0.00" style={discountErr?{borderColor:"var(--danger)"}:{}}/>
-            {discountErr?<span className="hint" style={{color:"#A85B5B"}}>⚠ ส่วนลดมากกว่าราคาก่อนลด</span>:<span className="hint">โปรโมชั่น / สมาชิก</span>}
+            {discountErr?<span className="hint" style={{color:"var(--danger-ink)"}}>⚠ ส่วนลดมากกว่าราคาก่อนลด</span>:<span className="hint">โปรโมชั่น / สมาชิก</span>}
           </div>
           <div className="field">
             <label>ราคาก่อนลด (฿)</label>
@@ -1827,7 +1827,7 @@ function AdminPanel({rates,setRates,api}){
   const [savingStation,setSavingStation]=useState(null);
   const [saved,setSaved]=useState(false);
   const [saveErr,setSaveErr]=useState("");
-  const [draft,setDraft]=useState({station:"",type:"flat",flat:"7.50",on_peak:"8.00",off_peak:"5.50",on_time:"09:00–22:00",off_time:"22:00–09:00",color:"#6CAE76",abbr:""});
+  const [draft,setDraft]=useState({station:"",type:"flat",flat:"7.50",on_peak:"8.00",off_peak:"5.50",on_time:"09:00–22:00",off_time:"22:00–09:00",color:"#1769AA",abbr:""});
   const [editKey,setEditKey]=useState(null);
   const [editDraft,setEditDraft]=useState({name:"",abbr:"",color:""});
   const isDirty=JSON.stringify(local)!==JSON.stringify(rates);
@@ -1837,7 +1837,7 @@ function AdminPanel({rates,setRates,api}){
   const startEdit=(station)=>{
     const d=local[station];
     setEditKey(station);
-    setEditDraft({name:station,abbr:d.abbr||"",color:d.color||"#6CAE76"});
+    setEditDraft({name:station,abbr:d.abbr||"",color:d.color||"#1769AA"});
   };
   const saveStationData=async(station,data)=>{
     if(!api){ setSaveErr("ไม่ได้เชื่อมต่อ Supabase"); return; }
@@ -1879,7 +1879,7 @@ function AdminPanel({rates,setRates,api}){
     if(!station){ setSaveErr("กรุณากรอกชื่อสถานี"); return; }
     if(local[station]){ setSaveErr("มีสถานีนี้แล้ว"); return; }
     const next={
-      type:draft.type, color:draft.color||"#6CAE76",
+      type:draft.type, color:draft.color||"#1769AA",
       abbr:(draft.abbr||makeAbbr(station)).slice(0,3).toUpperCase(),
       ...(draft.type==="peak"
         ? {on_peak:+draft.on_peak||0,off_peak:+draft.off_peak||0,on_time:draft.on_time,off_time:draft.off_time}
@@ -1922,7 +1922,7 @@ function AdminPanel({rates,setRates,api}){
           <p style={{margin:"4px 0 0",fontSize:13,color:"var(--ink-3)"}}>จัดการราคาค่าชาร์จของแต่ละผู้ให้บริการ</p>
         </div>
         {savingStation&&<span style={{fontSize:13,color:"var(--ink-3)",display:"flex",alignItems:"center",gap:6}}><div className="spinner" style={{width:14,height:14,borderWidth:2}}/>กำลังบันทึก…</span>}
-        {saved&&!savingStation&&<span style={{fontSize:13,color:"var(--leaf-2)",fontWeight:600}}>✓ บันทึกแล้ว</span>}
+        {saved&&!savingStation&&<span style={{fontSize:13,color:"var(--success-ink)",fontWeight:600}}>✓ บันทึกแล้ว</span>}
       </div>
 
       {saveErr&&<div className="err-bar" style={{marginBottom:16}}><span>⚠️ {saveErr}</span><button onClick={()=>setSaveErr("")}>×</button></div>}
@@ -1930,10 +1930,10 @@ function AdminPanel({rates,setRates,api}){
       {/* ── Summary stats ── */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}>
         {[
-          {icon:"🏢",bg:"#E8F5E9",lbl:"ทั้งหมด",val:stationList.length,unit:"สถานี"},
-          {icon:"📈",bg:"#FFF3E0",lbl:"On/Off Peak",val:peakCount,unit:"สถานี"},
-          {icon:"⚡",bg:"#F1F8E9",lbl:"Flat Rate",val:flatCount,unit:"สถานี"},
-          {icon:"฿",bg:"#E3F2FD",lbl:"ราคาเฉลี่ย",val:NUM(avgPrice,2),unit:"บาท/หน่วย"},
+          {icon:"🏢",bg:"var(--primary-50)",lbl:"ทั้งหมด",val:stationList.length,unit:"สถานี"},
+          {icon:"📈",bg:"var(--warning-soft)",lbl:"On/Off Peak",val:peakCount,unit:"สถานี"},
+          {icon:"⚡",bg:"var(--sky-100)",lbl:"Flat Rate",val:flatCount,unit:"สถานี"},
+          {icon:"฿",bg:"var(--purple-soft)",lbl:"ราคาเฉลี่ย",val:NUM(avgPrice,2),unit:"บาท/หน่วย"},
         ].map(c=>(
           <div key={c.lbl} className="stat" style={{minHeight:"unset",padding:"14px 16px"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
@@ -1947,7 +1947,7 @@ function AdminPanel({rates,setRates,api}){
 
       {/* ── Add station form ── */}
       <div style={{background:"var(--surface)",border:"1px solid var(--line)",borderRadius:12,padding:"12px 16px",marginBottom:20,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",boxShadow:"var(--shadow-sm)"}}>
-        <span style={{fontSize:13,fontWeight:700,color:"var(--leaf-2)",whiteSpace:"nowrap"}}>+ เพิ่มสถานีใหม่</span>
+        <span style={{fontSize:13,fontWeight:700,color:"var(--navy)",whiteSpace:"nowrap"}}>+ เพิ่มสถานีใหม่</span>
         <input style={{...inpStyle,flex:"2 1 150px"}} value={draft.station}
           onChange={e=>setDraft(d=>({...d,station:e.target.value,abbr:d.abbr||makeAbbr(e.target.value)}))}
           placeholder="ชื่อสถานี" onKeyDown={e=>e.key==="Enter"&&addStation()}/>
@@ -2005,7 +2005,7 @@ function AdminPanel({rates,setRates,api}){
                   ):(
                     <>
                       <div style={{fontWeight:700,fontSize:15,color:"var(--ink)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{station}</div>
-                      <span style={{fontSize:11,background:isPeak?"#FFF3CD":"var(--mint)",color:isPeak?"#9A6400":"var(--leaf-deep)",padding:"2px 8px",borderRadius:999,fontWeight:600,display:"inline-block",marginTop:3}}>
+                      <span style={{fontSize:11,background:isPeak?"var(--warning-soft)":"var(--primary-50)",color:isPeak?"var(--warning-ink)":"var(--primary)",padding:"2px 8px",borderRadius:999,fontWeight:600,display:"inline-block",marginTop:3}}>
                         {isPeak?"On/Off Peak":"Flat Rate"}
                       </span>
                     </>
@@ -2022,8 +2022,8 @@ function AdminPanel({rates,setRates,api}){
               {isPeak?(
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr"}}>
                   {[
-                    {label:"☀ On Peak",field:"on_peak",timeField:"on_time",timePlaceholder:"09:00–22:00",timeColor:"var(--leaf-2)"},
-                    {label:"🌙 Off Peak",field:"off_peak",timeField:"off_time",timePlaceholder:"22:00–09:00",timeColor:"#6AAAE8"},
+                    {label:"☀ On Peak",field:"on_peak",timeField:"on_time",timePlaceholder:"09:00–22:00",timeColor:"var(--warning-ink)"},
+                    {label:"🌙 Off Peak",field:"off_peak",timeField:"off_time",timePlaceholder:"22:00–09:00",timeColor:"var(--primary)"},
                   ].map((p,i)=>(
                     <div key={p.field} style={{padding:"14px 16px",borderRight:i===0?"1px solid var(--line-2)":"none"}}>
                       <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:6}}>{p.label}</div>
@@ -2046,7 +2046,7 @@ function AdminPanel({rates,setRates,api}){
                       style={{border:"none",background:"transparent",fontFamily:"var(--font-mono)",fontSize:32,fontWeight:700,color:"var(--ink)",outline:"none",padding:0,textAlign:"center",width:"100%"}}/>
                   </div>
                   <div style={{fontSize:12,color:"var(--ink-3)",marginBottom:8}}>บาท/หน่วย</div>
-                  <div style={{fontSize:12,color:"var(--leaf-2)",display:"flex",alignItems:"center",gap:4,justifyContent:"center",fontWeight:600}}>
+                  <div style={{fontSize:12,color:"var(--primary)",display:"flex",alignItems:"center",gap:4,justifyContent:"center",fontWeight:600}}>
                     ⚡ คิดราคาเดียวตลอด 24 ชั่วโมง
                   </div>
                 </div>
